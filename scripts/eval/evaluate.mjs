@@ -112,6 +112,18 @@ console.table(phishingSources.map(({ name }) => {
 console.log('Signals that fired on phishing addresses:')
 console.table(countBy(positives, item => (item.signals.length ? item.signals : 'none')).map(([signal, count]) => ({ signal, count })))
 
+const flaggedPhishing = positives.filter(item => item.score > 20)
+console.log('Phishing caught, by kind of flag:')
+console.table(countBy(flaggedPhishing, item => item.kind).map(([kind, count]) => ({ kind, count })))
+console.log('Phishing caught as wrong-domain, by suffix (top 25):')
+console.table( countBy(flaggedPhishing.filter(item => item.kind === 'wrong-domain'), item => item.suffix).slice(0, 25).map(([suffix, count]) => ({ suffix, count })))
+
+console.log('Phishing caught as typosquat, by brand and distance (top 15):')
+console.table(
+  countBy(flaggedPhishing.filter(item => item.kind === 'typosquat'), item => `${item.brand} (distance ${item.distance})`)
+    .slice(0, 15).map(([brand, count]) => ({ brand, count }))
+)
+
 const missed = positives.filter(item => item.score <= 20)
 console.log(`Missed phishing (${missed.length}) by kind of host:`)
 console.table(countBy(missed, item => hostKind(item.url)).map(([host, count]) => ({ host, count })))

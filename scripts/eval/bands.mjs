@@ -35,6 +35,12 @@ console.table(countBy(flagged, item => item.brand ?? 'none').slice(0, 15).map(([
 console.log('Kinds of flag:')
 console.table(countBy(flagged, item => item.kind).map(([kind, count]) => ({ kind, count })))
 
+console.log('Legitimate domains flagged as wrong-domain, by suffix (top 25):')
+console.table( countBy(flagged.filter(item => item.kind === 'wrong-domain'), item => item.suffix).slice(0, 25).map(([suffix, count]) => ({ suffix, count })))
+
+console.log('Legitimate domains flagged as typosquat, by brand and distance (top 15):')
+console.table( countBy(flagged.filter(item => item.kind === 'typosquat'), item => `${item.brand} (distance ${item.distance})`).slice(0, 15).map(([brand, count]) => ({ brand, count })))
+
 console.log('30 random flagged domains ranked below 100,000 (to judge which are real lookalikes):')
 for (const item of sample(flagged.filter(row => row.rank > 100000), 30, seededRandom(1))) {
   console.log(`  rank ${item.rank}  ${item.domain}  ${item.kind}  ${item.brand}`)
