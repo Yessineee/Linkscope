@@ -14,5 +14,6 @@ export function scoreUrl(url) {
     brand: domain.matchedBrand ?? null,
     distance: domain.distance ?? null,
     suffix: parseUrl(url)?.publicSuffix ?? '',
+    strength: domain.strength ?? null,
   }
 }

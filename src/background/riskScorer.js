@@ -7,6 +7,8 @@ export const RISK_LEVELS = {
 
 export const DEFAULT_THRESHOLDS = { low: 20, suspicious: 40, dangerous: 70 }
 
+const WEAK_LOOKALIKE_POINTS = 10 // 10 + the two missing-header points = 20: still Safe; 10 + plain HTTP warns
+
 function getRiskLevel(score, thresholds = DEFAULT_THRESHOLDS) {
   if (score <= thresholds.low) return RISK_LEVELS.SAFE
   if (score <= thresholds.suspicious) return RISK_LEVELS.LOW
@@ -71,7 +73,9 @@ export function calculateRiskScore(
   }
 
   if (domainResult?.isLookalike && domainResult?.matchedBrand) {
-    add('domain_lookalike', 40, { brand: domainResult.matchedBrand, kind: domainResult.kind ?? 'typosquat' })
+    // Weak evidence is worth less, so it cannot raise a banner by itself.
+    const points = domainResult.strength === 'weak' ? WEAK_LOOKALIKE_POINTS : 40
+    add('domain_lookalike', points, { brand: domainResult.matchedBrand, kind: domainResult.kind ?? 'typosquat' })
   }
   if (domainResult?.hasMixedScript) add('domain_mixed_script', 40)
 

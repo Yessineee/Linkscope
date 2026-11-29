@@ -119,3 +119,32 @@ test('the incomplete-result note is described like any other signal', () => {
   })
   assert.ok(text.includes('VirusTotal (rate limit reached)'))
 })
+
+test('a weak lookalike is worth 10 and does not warn on its own', () => {
+  const r = score({ domain: { isLookalike: true, matchedBrand: 'sony', kind: 'wrong-domain', strength: 'weak' } })
+  assert.equal(r.score, 10)
+  assert.equal(r.riskLevel.label, 'SAFE')
+  assert.deepEqual(ids(r), ['domain_lookalike'])
+})
+
+test('a weak lookalike still adds up with plain HTTP', () => {
+  const r = score({
+    domain: { isLookalike: true, matchedBrand: 'sony', kind: 'wrong-domain', strength: 'weak' },
+    content: { isHTTPS: false },
+  })
+  assert.equal(r.score, 30)
+  assert.equal(r.riskLevel.label, 'LOW')
+})
+
+test('a weak lookalike plus both missing headers stays safe', () => {
+  const r = score({
+    domain: { isLookalike: true, matchedBrand: 'sony', kind: 'wrong-domain', strength: 'weak' },
+    content: { hasCSP: false, hasHSTS: false },
+  })
+  assert.equal(r.score, 20)
+  assert.equal(r.riskLevel.label, 'SAFE')
+})
+
+test('a lookalike with no strength is treated as strong', () => {
+  assert.equal(score({ domain: { isLookalike: true, matchedBrand: 'paypal', kind: 'typosquat' } }).score, 40)
+})

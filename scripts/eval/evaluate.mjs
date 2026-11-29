@@ -114,13 +114,13 @@ console.table(countBy(positives, item => (item.signals.length ? item.signals : '
 
 const flaggedPhishing = positives.filter(item => item.score > 20)
 console.log('Phishing caught, by kind of flag:')
-console.table(countBy(flaggedPhishing, item => item.kind).map(([kind, count]) => ({ kind, count })))
+console.table(countBy(flaggedPhishing, item => `${item.kind} (${item.strength ?? 'none'})`).map(([kind, count]) => ({ kind, count })))
 console.log('Phishing caught as wrong-domain, by suffix (top 25):')
-console.table( countBy(flaggedPhishing.filter(item => item.kind === 'wrong-domain'), item => item.suffix).slice(0, 25).map(([suffix, count]) => ({ suffix, count })))
+console.table( countBy(flaggedPhishing.filter(item => `${item.kind} (${item.strength ?? 'none'})` === 'wrong-domain'), item => item.suffix).slice(0, 25).map(([suffix, count]) => ({ suffix, count })))
 
 console.log('Phishing caught as typosquat, by brand and distance (top 15):')
 console.table(
-  countBy(flaggedPhishing.filter(item => item.kind === 'typosquat'), item => `${item.brand} (distance ${item.distance})`)
+  countBy(flaggedPhishing.filter(item => `${item.kind} (${item.strength ?? 'none'})` === 'typosquat'), item => `${item.brand} (distance ${item.distance})`)
     .slice(0, 15).map(([brand, count]) => ({ brand, count }))
 )
 

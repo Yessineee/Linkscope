@@ -45,22 +45,25 @@ const BRAND_LABELS = Object.keys(BRANDS)
 const IMPERSONATION_BRANDS = BRAND_LABELS.filter(b => b.length >= 3 && !WORD_BRANDS.has(b))
 const TYPO_BRANDS = BRAND_LABELS.filter(b => b.length >= 5 && !TYPO_EXCLUDED.has(b) && !WORD_BRANDS.has(b))
 const LONG_SUSPICIOUS = [...SUSPICIOUS_WORDS].filter(w => w.length >= 5)
+const STRONG_BRAND_LENGTH = 7 // shorter brand names collide with ordinary words too easily
 
 function maxTypoDistance(brand) {
   return brand.length >= 8 ? 2 : 1
 }
 
 function findBrandMisuse(p, label) {
-  // 1. A brand's exact name on a domain that isn't theirs (paypal.xyz, paypal.github.io)
+  // 1. A brand's exact name on a domain that isn't theirs. On a shared host anyone can register the
+  //    name, which is strong evidence; on a separate domain it is often the brand's own country or
+  //    product site (sony.dk, adobe.io), which makes it weak.
   if (IMPERSONATION_BRANDS.includes(label)) {
-    return { kind: 'wrong-domain', brand: label, distance: 0 }
+    return { kind: 'wrong-domain', brand: label, distance: 0, strength: p.onSharedHost ? 'strong' : 'weak' }
   }
 
   // 2. A brand name used as a subdomain of someone else's domain (paypal.evil.com)
   const subdomainTokens = p.subdomainLabels.flatMap(l => l.split(/[-_]+/))
   const inSubdomain = IMPERSONATION_BRANDS.find(b => subdomainTokens.includes(b))
   if (inSubdomain) {
-    return { kind: 'brand-in-subdomain', brand: inSubdomain, distance: 0 }
+    return { kind: 'brand-in-subdomain', brand: inSubdomain, distance: 0, strength: 'strong' }
   }
 
   // 3. Typosquats (paypa1.com) and hyphenated combosquats (paypal-verify.com)
@@ -85,7 +88,13 @@ function findBrandMisuse(p, label) {
     if (!hasSuspiciousWord) best = null
   }
   if (best) {
-    return { kind: isMultiToken ? 'combosquat' : 'typosquat', brand: best.brand, distance: best.distance }
+    return {
+      kind: isMultiToken ? 'combosquat' : 'typosquat',
+      brand: best.brand,
+      distance: best.distance,
+      // A pure look-alike character swap (distance 0 after normalization) is strong at any length.
+      strength: isMultiToken || best.distance === 0 || best.brand.length >= STRONG_BRAND_LENGTH ? 'strong' : 'weak',
+    }
   }
 
   // 4. Brand glued to a credential word with no separator (paypalverify.com)
@@ -93,14 +102,14 @@ function findBrandMisuse(p, label) {
     b.length >= 5 && label.includes(b) && LONG_SUSPICIOUS.some(w => label.includes(w))
   )
   if (glued) {
-    return { kind: 'combosquat', brand: glued, distance: 0 }
+    return { kind: 'combosquat', brand: glued, distance: 0, strength: 'strong' }
   }
 
   return null
 }
 
 export function analyzeDomain(url) {
-  const neutral = { isLookalike: false, matchedBrand: null, distance: null, hasMixedScript: false, kind: null }
+  const neutral = { isLookalike: false, matchedBrand: null, distance: null, hasMixedScript: false, kind: null, strength: null}
 
   const p = parseUrl(url)
   if (!p || !p.registrableDomain || !p.domainLabel) return neutral
@@ -118,5 +127,6 @@ export function analyzeDomain(url) {
     distance: hit?.distance ?? null,
     hasMixedScript,
     kind: hit?.kind ?? (hasMixedScript ? 'mixed-script' : null),
+    strength: hit?.strength ?? null,
   }
 }

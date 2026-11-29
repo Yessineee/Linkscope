@@ -78,3 +78,19 @@ wrong-domain flags appears to be country sites of global brands (for example `so
   campaigns; per-brand conclusions from it do not generalize.
 - The legitimate set contains no subdomains, so the brand-in-subdomain rule's false-alarm rate is
   not measured.
+
+
+## After weighting lookalikes by evidence strength, 2026-11-29
+
+Weak evidence (a brand name alone on a separate registered domain; a typosquat of a brand name
+shorter than 7 letters that is not a pure look-alike swap) is worth 10 points instead of 40.
+
+| | Before | After |
+|---|---|---|
+| Legitimate domains flagged (of 1,000,000) | 2,270 | 543 |
+| Flagged per 1,000, rank 100,001-1,000,000 | 1.85 | 0.52 |
+| Flagged per 1,000, top 1,000 | 23.0 | 5.0 |
+| Phishing with any warning (of 100,000) | 2,933 | 2,886 |
+| Phishing with the overlay | 0.8% | 0.8% |
+
+The weight is set by hand; the measurements justify the direction, not the exact numbers.

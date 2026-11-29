@@ -82,3 +82,31 @@ test('Cyrillic letter inside a Latin brand is flagged', () => {
 test('a fully Cyrillic legitimate domain is not mixed-script', () => {
   assert.equal(analyzeDomain('https://яндекс.рф/').hasMixedScript, false)
 })
+
+test('impersonation on a shared host or through a subdomain is strong, on a separate domain it is weak', () => {
+  assert.equal(analyzeDomain('https://paypal.github.io/').strength, 'strong')
+  assert.equal(analyzeDomain('https://paypal.evil.com/').strength, 'strong')
+  assert.equal(analyzeDomain('https://google.xyz/').strength, 'weak')
+  assert.equal(analyzeDomain('https://adobe.io/').strength, 'weak')
+})
+
+test('a typosquat is strong for a long brand name or pure look-alike characters, weak otherwise', () => {
+  assert.equal(analyzeDomain('https://paypa1.com/').strength, 'strong')
+  assert.equal(analyzeDomain('https://telegrm.com/').strength, 'strong')
+  assert.equal(analyzeDomain('https://gmaul.com/').strength, 'weak')
+})
+
+test('combosquats are strong', () => {
+  assert.equal(analyzeDomain('https://paypal-verify.com/').strength, 'strong')
+  assert.equal(analyzeDomain('https://paypalverify.com/').strength, 'strong')
+})
+
+test('a legitimate brand domain has no strength', () => {
+  assert.equal(analyzeDomain('https://www.paypal.com/').strength, null)
+})
+
+test('other domains owned by big brands are not flagged', () => {
+  for (const url of ['https://wikimedia.org/', 'https://mailchi.mp/', 'https://googleadservices.com/', 'https://www.googletagservices.com/']) {
+    assert.equal(analyzeDomain(url).isLookalike, false, url)
+  }
+})
