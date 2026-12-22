@@ -19,6 +19,11 @@ function getRiskLevel(score, thresholds = DEFAULT_THRESHOLDS) {
 const ageText = e => (e.domainAge ? ` · domain age: ${e.domainAge}` : '')
 
 function lookalikeText(e) {
+    if (e.strength === 'weak') {
+    return e.kind === 'wrong-domain'
+      ? `"${e.brand}" appears in this address; it may simply be one of the company's own sites (weak match)`
+      : `The name is similar to ${e.brand}; this is probably a coincidence (weak match)`
+  }
   switch (e.kind) {
     case 'wrong-domain':
       return `"${e.brand}" appears in this address, but the site is not ${e.brand}'s real website (possible impersonation)`
@@ -53,9 +58,8 @@ export function describeSignal(signal) {
   return describe ? describe(signal.evidence ?? {}) : signal.id
 }
 
-export function calculateRiskScore(
-  domainResult, gsbResult, ipqsResult, vtResult, contentResult = {}, thresholds = DEFAULT_THRESHOLDS
-) {
+export function calculateRiskScore( domainResult, gsbResult, ipqsResult, vtResult, contentResult = {}, thresholds = DEFAULT_THRESHOLDS) {
+
   const signals = []
   const add = (id, points, evidence = {}) => signals.push({ id, points, evidence })
 
@@ -73,10 +77,14 @@ export function calculateRiskScore(
   }
 
   if (domainResult?.isLookalike && domainResult?.matchedBrand) {
-    // Weak evidence is worth less, so it cannot raise a banner by itself.
-    const points = domainResult.strength === 'weak' ? WEAK_LOOKALIKE_POINTS : 40
-    add('domain_lookalike', points, { brand: domainResult.matchedBrand, kind: domainResult.kind ?? 'typosquat' })
+    const weak = domainResult.strength === 'weak'
+    add('domain_lookalike', weak ? WEAK_LOOKALIKE_POINTS : 40, {
+      brand: domainResult.matchedBrand,
+      kind: domainResult.kind ?? 'typosquat',
+      ...(weak ? { strength: 'weak' } : {}),
+    })
   }
+  
   if (domainResult?.hasMixedScript) add('domain_mixed_script', 40)
 
   if (contentResult?.hasSuspiciousForm) add('suspicious_form', 30)

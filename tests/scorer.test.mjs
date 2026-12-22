@@ -148,3 +148,18 @@ test('a weak lookalike plus both missing headers stays safe', () => {
 test('a lookalike with no strength is treated as strong', () => {
   assert.equal(score({ domain: { isLookalike: true, matchedBrand: 'paypal', kind: 'typosquat' } }).score, 40)
 })
+
+test('a weak lookalike is described as a probable coincidence, not as impersonation', () => {
+  const typo = score({ domain: { isLookalike: true, matchedBrand: 'gmail', kind: 'typosquat', strength: 'weak' } }).reasons[0]
+  assert.ok(typo.includes('probably a coincidence'))
+  assert.ok(!typo.includes('typosquatting'))
+  const wrong = score({ domain: { isLookalike: true, matchedBrand: 'sony', kind: 'wrong-domain', strength: 'weak' } }).reasons[0]
+  assert.ok(wrong.includes('own sites'))
+  assert.ok(!wrong.includes('impersonation'))
+})
+
+test('strong lookalikes keep their original wording', () => {
+  const r = score({ domain: { isLookalike: true, matchedBrand: 'paypal', kind: 'typosquat', strength: 'strong' } })
+  assert.ok(r.reasons[0].includes('possible typosquatting'))
+  assert.equal(r.signals[0].evidence.strength, undefined)
+})
