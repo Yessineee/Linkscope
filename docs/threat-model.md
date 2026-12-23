@@ -40,7 +40,7 @@ Controls: everything in the page's own DOM.
 
 | Attack on Linkscope | Evidence | Status |
 |---|---|---|
-| Warning overlay lives in the page DOM: the page can remove it, cover it, or click "Continue anyway" | none yet | Open (interstitial page planned) |
+| Warning overlay lives in the page DOM: the page can remove it, cover it, or click "Continue anyway" | none yet | Partly fixed (closed shadow root); a page can still remove or cover the warning. |
 | DOM clobbering of form properties | manual test page | Fixed in code, manual test pending |
 | Page-supplied data trusted by the worker | code review | Fixed (only strict booleans accepted; HTTPS taken from the tab URL) |
 | Late verdict shown on the wrong page after navigating or rescanning | manual test | Fixed (tab URL check); rescan case fixed in code, test pending |
