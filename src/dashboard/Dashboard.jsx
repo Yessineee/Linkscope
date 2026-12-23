@@ -676,7 +676,7 @@ function ProtectionSummary({ history }) {
         This week, Linkscope checked <strong style={{ color: '#f59e0b' }}>{sitesProtected} site{sitesProtected !== 1 ? 's' : ''}</strong>
         {' '}across <strong style={{ color: '#f59e0b' }}>{uniqueDomains} domain{uniqueDomains !== 1 ? 's' : ''}</strong>.
         {threatsBlocked > 0 ? (
-          <> <strong style={{ color: '#ef4444' }}>{threatsBlocked} threat{threatsBlocked !== 1 ? 's' : ''}</strong> were flagged before you could be exposed to them.</>
+          <> <strong style={{ color: '#ef4444' }}>{threatsBlocked} threat{threatsBlocked !== 1 ? 's' : ''}</strong> were flagged.</>
         ) : (
           ' No threats were detected — your browsing stayed clean.'
         )}
@@ -2104,7 +2104,7 @@ function OnboardingFlow({ onFinish }) {
   const steps = [
     {
       title: 'Welcome to Linkscope',
-      body: "This extension checks every site you visit against three independent threat databases and runs its own domain analysis to catch typosquatting and lookalike attacks. To get started, you'll need three free API keys. It takes about 3 minutes.",
+      body: "This extension checks the sites you visit with its own domain analysis and up to three threat services. It's designed to catch typosquatting and lookalike attacks. To get started, for full protection you'll need three free API keys. It takes about 3 minutes.",
     },
     {
       title: 'Google Safe Browsing',

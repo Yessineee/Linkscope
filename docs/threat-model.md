@@ -24,7 +24,7 @@ hosting platform.
 | Multi-part public suffixes parsed wrongly (`.com.ng`) | test: multi-part public suffix | Fixed |
 | Legitimate IDNs flagged as homograph attacks | test: legitimate IDN | Fixed |
 | Fully non-Latin lookalike of a brand name | none yet | Open (needs a Unicode confusables table) |
-| Form field named `action` crashes the content script and skips analysis | manual test page | Fixed in code, manual test pending |
+| Form field named `action` crashes the content script and skips analysis | manual test page | Fixed |
 | API outage cached as "safe" for 24 hours | manual test | Fixed (shown as "could not verify", re-checked after 5 minutes) |
 | Cache and whitelist keyed by hostname, so one verdict covers every page on a multi-tenant host (Google Forms, Sites) | tests: cache key | Fixed for a curated list of hosts; other hosts still    share one verdict per hostname |
 | Redirect-chain tracking likely sees too few hops | unit tests; manual test | Fixed in code (hops from webRequest redirects, script redirects carried over, trusted hops judged by registrable domain); manual test pending |
@@ -41,7 +41,7 @@ Controls: everything in the page's own DOM.
 | Attack on Linkscope | Evidence | Status |
 |---|---|---|
 | Warning overlay lives in the page DOM: the page can remove it, cover it, or click "Continue anyway" | none yet | Partly fixed (closed shadow root); a page can still remove or cover the warning. |
-| DOM clobbering of form properties | manual test page | Fixed in code, manual test pending |
+| DOM clobbering of form properties | manual test page | Fixed |
 | Page-supplied data trusted by the worker | code review | Fixed (only strict booleans accepted; HTTPS taken from the tab URL) |
 | Late verdict shown on the wrong page after navigating or rescanning | manual test | Fixed (tab URL check); rescan case fixed in code, test pending |
 | Stale verdict shown in the popup | manual test | Fixed |
