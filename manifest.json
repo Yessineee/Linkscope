@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Linkscope",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Linkscope scans every site you visit in real time, detecting phishing, lookalike domains, and suspicious redirects before you're exposed to them.",
   "permissions": [
     "storage",

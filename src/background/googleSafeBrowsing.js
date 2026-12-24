@@ -27,7 +27,7 @@ export async function checkGoogleSafeBrowsing(url) {
       body: JSON.stringify({
         client: {
           clientId: 'linkscope',
-          clientVersion: '1.0.0',
+          clientVersion: '2.0.0',
         },
         threatInfo: {
           threatTypes: THREAT_TYPES,

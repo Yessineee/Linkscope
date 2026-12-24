@@ -515,7 +515,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({
-                client: { clientId: 'linkscope', clientVersion: '1.0.0' },
+                client: { clientId: 'linkscope', clientVersion: '2.0.0' },
                 threatInfo: {
                   threatTypes: ['MALWARE'],
                   platformTypes: ['ANY_PLATFORM'],

@@ -1930,7 +1930,6 @@ function SettingsPage({ whitelist, setWhitelist, setHistory, setLinkChecks }) {
 
                   <button
                     onClick={() => {
-                      setApiKeys(prev => ({ ...prev, [key]: '' }))
                       setEditing(prev => ({ ...prev, [key]: true }))
                     }}
                     style={{
@@ -2067,7 +2066,7 @@ function SettingsPage({ whitelist, setWhitelist, setHistory, setLinkChecks }) {
         </h2>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {[
-            { label: 'Version', value: '1.0.0' },
+            { label: 'Version', value: '2.0.0' },
             { label: 'Author',  value: 'Yessine' },
             { label: 'APIs',    value: 'Google Safe Browsing · IPQualityScore · VirusTotal' },
           ].map(({ label, value }) => (
